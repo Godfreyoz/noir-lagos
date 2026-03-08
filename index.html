@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NOIR — Fine Dining Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --deep: #111111;
+    --card: #161616;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --white: #f5f0e8;
+    --gray: #888;
+    --light-gray: #555;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    display: none;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    opacity: 0.6;
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cursor { display: block; }
+    .cursor-ring { display: block; }
+    body { cursor: none; }
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 4rem;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.97);
+    padding: 1rem 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 600;
+    letter-spacing: 0.3em; color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-reserve {
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); padding: 0.6rem 1.5rem;
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; cursor: none;
+    transition: background 0.3s, color 0.3s; font-family: 'Montserrat', sans-serif;
+  }
+  .nav-reserve:hover { background: var(--gold); color: var(--black); }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+  .hero-lines {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px),
+                      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 80px 80px; opacity: 0.3;
+  }
+  .hero-content { text-align: center; z-index: 2; }
+  .hero-sub {
+    font-size: 0.65rem; letter-spacing: 0.5em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 14vw, 11rem);
+    font-weight: 300; line-height: 0.9;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-tagline {
+    font-size: 0.75rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gray);
+    margin-top: 2rem; animation: fadeUp 1s ease 0.8s both;
+  }
+  .hero-cta {
+    display: flex; gap: 1.5rem; justify-content: center;
+    margin-top: 3.5rem; animation: fadeUp 1s ease 1s both;
+  }
+  .btn-gold {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 1rem 2.5rem; font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.25em;
+    text-transform: uppercase; cursor: none;
+    transition: background 0.3s; text-decoration: none; display: inline-block;
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-ghost {
+    background: transparent; color: var(--white);
+    border: 1px solid var(--border); padding: 1rem 2.5rem;
+    font-family: 'Montserrat', sans-serif; font-size: 0.65rem;
+    letter-spacing: 0.25em; text-transform: uppercase; cursor: none;
+    transition: border-color 0.3s, color 0.3s; text-decoration: none; display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeIn 1s ease 1.5s both;
+  }
+  .hero-scroll span { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gray); }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: pulse 2s ease infinite;
+  }
+
+  /* SECTIONS */
+  section { padding: 8rem 4rem; }
+  .section-label {
+    font-size: 0.6rem; letter-spacing: 0.5em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 300; line-height: 1.1; margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .divider { width: 60px; height: 1px; background: var(--gold); margin: 1.5rem 0; }
+
+  /* ABOUT */
+  #about { background: var(--deep); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .about-visual {
+    position: relative; aspect-ratio: 3/4; overflow: hidden;
+    background: linear-gradient(135deg, #1a1a1a, #222, #1a1a1a);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  }
+  .about-visual::before {
+    content: ''; position: absolute; inset: 2px;
+    border: 1px solid var(--border); pointer-events: none; z-index: 1;
+  }
+  .plate-icon { font-size: 5rem; opacity: 0.3; }
+  .about-visual span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; letter-spacing: 0.3em; color: var(--gold); opacity: 0.5;
+  }
+  .about-accent {
+    position: absolute; bottom: -20px; right: -20px;
+    width: 120px; height: 120px; border: 1px solid var(--gold); opacity: 0.3;
+  }
+  .about-text p {
+    font-size: 0.9rem; line-height: 1.9;
+    color: rgba(245,240,232,0.7); margin-bottom: 1.5rem;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; margin-top: 3rem; padding-top: 3rem; border-top: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.5rem;
+    color: var(--gold); font-weight: 300; display: block;
+  }
+  .stat-label {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gray); margin-top: 0.3rem; display: block;
+  }
+
+  /* MENU */
+  #menu { background: var(--black); }
+  .menu-header { text-align: center; margin-bottom: 4rem; }
+  .menu-tabs {
+    display: flex; justify-content: center; margin-bottom: 4rem;
+    border: 1px solid var(--border); width: fit-content;
+    margin-left: auto; margin-right: auto;
+  }
+  .tab-btn {
+    background: none; border: none; color: var(--gray);
+    padding: 0.8rem 2rem; font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none; transition: all 0.3s; border-right: 1px solid var(--border);
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn.active { background: var(--gold); color: var(--black); font-weight: 600; }
+  .tab-btn:hover:not(.active) { color: var(--gold); }
+  .menu-grid {
+    display: none; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1px; background: var(--border); max-width: 1200px; margin: 0 auto;
+  }
+  .menu-grid.active { display: grid; }
+  .menu-item {
+    background: var(--card); padding: 2.5rem;
+    transition: background 0.3s; position: relative; overflow: hidden;
+  }
+  .menu-item::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--gold); transition: height 0.4s;
+  }
+  .menu-item:hover::before { height: 100%; }
+  .menu-item:hover { background: #1c1c1c; }
+  .item-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 0.8rem;
+  }
+  .item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 400;
+  }
+  .item-price { font-size: 0.9rem; color: var(--gold); font-weight: 500; margin-left: 1rem; }
+  .item-desc { font-size: 0.75rem; color: var(--gray); line-height: 1.7; margin-bottom: 1.2rem; }
+  .item-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.2rem 0.6rem;
+  }
+  .add-btn {
+    margin-top: 1.5rem; background: none; border: 1px solid var(--border);
+    color: var(--white); padding: 0.5rem 1.2rem; font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase; cursor: none;
+    transition: all 0.3s; width: 100%; font-family: 'Montserrat', sans-serif;
+  }
+  .add-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* RESERVATION */
+  #reservation { background: var(--deep); position: relative; overflow: hidden; }
+  #reservation::before {
+    content: ''; position: absolute; top: -50%; left: -20%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .reservation-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; max-width: 1200px; margin: 0 auto;
+  }
+  .form-group { margin-bottom: 1.8rem; }
+  .form-group label {
+    display: block; font-size: 0.6rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gray); margin-bottom: 0.6rem;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    color: var(--white); padding: 0.9rem 1.2rem;
+    font-family: 'Montserrat', sans-serif; font-size: 0.8rem;
+    font-weight: 300; transition: border-color 0.3s; outline: none; appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+  .form-group select option { background: var(--card); }
+  .form-group textarea { height: 120px; resize: none; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .info-item {
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    margin-bottom: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border);
+  }
+  .info-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .info-icon { font-size: 1.5rem; color: var(--gold); flex-shrink: 0; margin-top: 0.2rem; }
+  .info-title {
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem;
+  }
+  .info-text { font-size: 0.8rem; color: var(--gray); line-height: 1.7; }
+
+  /* CONTACT */
+  #contact { background: var(--black); }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 6rem; max-width: 1200px; margin: 0 auto;
+  }
+  .contact-map {
+    background: var(--card); border: 1px solid var(--border);
+    height: 400px; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1rem; color: var(--gray);
+    font-size: 0.75rem; letter-spacing: 0.15em;
+  }
+  .map-icon { font-size: 3rem; color: var(--gold); opacity: 0.5; }
+
+  /* FOOTER */
+  footer {
+    background: var(--deep); border-top: 1px solid var(--border);
+    padding: 4rem; display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr; gap: 3rem;
+  }
+  .footer-brand p { font-size: 0.75rem; color: var(--gray); line-height: 1.7; margin-top: 1rem; }
+  .footer-col h4 {
+    font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.8rem; }
+  .footer-col a { color: var(--gray); text-decoration: none; font-size: 0.75rem; transition: color 0.3s; }
+  .footer-col a:hover { color: var(--gold); }
+  .social-links { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .social-link {
+    border: 1px solid var(--border); color: var(--gray);
+    padding: 0.5rem 1rem; font-size: 0.6rem; letter-spacing: 0.15em;
+    text-transform: uppercase; text-decoration: none; transition: all 0.3s;
+  }
+  .social-link:hover { border-color: var(--gold); color: var(--gold); }
+  .footer-bottom {
+    background: var(--deep); border-top: 1px solid var(--border);
+    padding: 1.5rem 4rem; display: flex;
+    justify-content: space-between; font-size: 0.65rem; color: var(--light-gray);
+  }
+
+  /* PAYMENT MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.92); z-index: 1000;
+    align-items: center; justify-content: center; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--deep); border: 1px solid var(--border);
+    width: 90%; max-width: 500px; padding: 3rem;
+    position: relative; animation: fadeUp 0.4s ease; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: none; border: none; color: var(--gray);
+    font-size: 1.2rem; cursor: none; transition: color 0.3s;
+  }
+  .modal-close:hover { color: var(--gold); }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.4rem; }
+  .modal-sub { font-size: 0.7rem; color: var(--gray); margin-bottom: 2rem; }
+  .order-summary {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 1.5rem; margin-bottom: 2rem;
+  }
+  .order-summary-title {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .order-line {
+    display: flex; justify-content: space-between;
+    font-size: 0.8rem; padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border); color: var(--gray);
+  }
+  .order-line.total {
+    font-weight: 500; color: var(--white); border-bottom: none;
+    margin-top: 0.5rem; padding-top: 0.8rem; font-size: 0.95rem;
+  }
+  .order-line.total span:last-child { color: var(--gold); }
+  .pay-methods { display: flex; gap: 0.8rem; margin-bottom: 1.8rem; }
+  .pay-method {
+    flex: 1; padding: 0.8rem; border: 1px solid var(--border);
+    background: none; color: var(--gray); font-size: 0.65rem;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: none;
+    transition: all 0.3s; text-align: center; font-family: 'Montserrat', sans-serif;
+  }
+  .pay-method.active { border-color: var(--gold); color: var(--gold); }
+  .pay-method:hover { border-color: var(--gold); color: var(--gold); }
+  .modal-input {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    color: var(--white); padding: 0.9rem 1.2rem; font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem; outline: none; transition: border-color 0.3s; margin-bottom: 1rem;
+  }
+  .modal-input:focus { border-color: var(--gold); }
+  .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .pay-btn {
+    width: 100%; background: var(--gold); color: var(--black); border: none;
+    padding: 1.1rem; font-family: 'Montserrat', sans-serif; font-size: 0.7rem;
+    font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase;
+    cursor: none; transition: background 0.3s; margin-top: 0.5rem;
+  }
+  .pay-btn:hover { background: var(--gold-light); }
+  .secure { text-align: center; margin-top: 1rem; font-size: 0.6rem; color: var(--light-gray); }
+
+  /* CART */
+  .cart-float { position: fixed; bottom: 2rem; right: 2rem; z-index: 200; display: none; }
+  .cart-float.visible { display: block; }
+  .cart-btn {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 1rem 1.8rem; font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase; cursor: none;
+    display: flex; align-items: center; gap: 0.8rem;
+    box-shadow: 0 8px 30px rgba(201,168,76,0.3); font-family: 'Montserrat', sans-serif;
+  }
+  .cart-count {
+    background: var(--black); color: var(--gold);
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700;
+  }
+
+  /* SUCCESS */
+  .success-msg { display: none; text-align: center; padding: 2rem; }
+  .success-msg.show { display: block; }
+  .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .success-msg h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: var(--gold); margin-bottom: 0.5rem; }
+  .success-msg p { font-size: 0.8rem; color: var(--gray); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 6rem; right: 2rem;
+    background: var(--card); border: 1px solid var(--gold);
+    color: var(--white); padding: 1rem 1.5rem; font-size: 0.75rem;
+    z-index: 300; transform: translateX(120%); transition: transform 0.4s; max-width: 260px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast b { color: var(--gold); }
+
+  /* REVEAL */
+  .reveal { opacity: 1; transform: translateY(0); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .about-grid, .reservation-grid, .contact-grid, footer { grid-template-columns: 1fr; gap: 3rem; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { padding: 3rem 1.5rem; }
+    .footer-bottom { padding: 1.5rem; flex-direction: column; gap: 0.5rem; }
+    .menu-tabs { flex-wrap: wrap; }
+  }
+
+  /* CART SIDEBAR */
+  .cart-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:400; backdrop-filter:blur(3px); }
+  .cart-overlay.open { display:block; }
+  .cart-sidebar {
+    position:fixed; top:0; right:0; bottom:0; width:420px; max-width:95vw;
+    background:var(--deep); border-left:1px solid var(--border);
+    z-index:500; display:flex; flex-direction:column;
+    transform:translateX(100%); transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .cart-sidebar.open { transform:translateX(0); }
+  .cart-header {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:2rem; border-bottom:1px solid var(--border);
+    background:var(--black);
+  }
+  .cart-title { font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:600; color:var(--gold); }
+  .cart-subtitle { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray); margin-top:0.3rem; }
+  .cart-close {
+    background:none; border:1px solid var(--border); color:var(--gray);
+    width:36px; height:36px; cursor:none; font-size:0.9rem;
+    transition:all 0.3s; flex-shrink:0;
+  }
+  .cart-close:hover { border-color:var(--gold); color:var(--gold); }
+  .cart-items { flex:1; overflow-y:auto; padding:1.5rem; }
+  .cart-items::-webkit-scrollbar { width:3px; }
+  .cart-items::-webkit-scrollbar-thumb { background:var(--gold); }
+  .cart-empty { text-align:center; padding:3rem 1rem; color:var(--gray); font-style:italic; font-family:'Cormorant Garamond',serif; font-size:1.1rem; }
+  .cart-item {
+    display:flex; gap:1rem; align-items:center;
+    padding:1.2rem 0; border-bottom:1px solid var(--border);
+    animation:fadeIn 0.3s ease;
+  }
+  .cart-item-info { flex:1; }
+  .cart-item-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:600; color:var(--white); margin-bottom:0.2rem; }
+  .cart-item-price { font-size:0.75rem; color:var(--gold); letter-spacing:0.05em; }
+  .cart-item-controls { display:flex; align-items:center; gap:0.6rem; }
+  .qty-btn {
+    width:28px; height:28px; border:1px solid var(--border);
+    background:none; color:var(--white); cursor:none; font-size:1rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; flex-shrink:0;
+  }
+  .qty-btn:hover { border-color:var(--gold); color:var(--gold); }
+  .qty-num { font-size:0.85rem; min-width:20px; text-align:center; color:var(--white); }
+  .remove-btn {
+    background:none; border:1px solid rgba(255,80,80,0.3); color:rgba(255,80,80,0.7);
+    width:28px; height:28px; cursor:none; font-size:0.8rem;
+    display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+  }
+  .remove-btn:hover { border-color:#ff5050; color:#ff5050; background:rgba(255,80,80,0.08); }
+  .cart-footer { padding:1.5rem; border-top:1px solid var(--border); background:var(--black); }
+  .cart-totals { margin-bottom:1.5rem; }
+  .cart-total-row {
+    display:flex; justify-content:space-between;
+    font-size:0.8rem; color:var(--gray);
+    padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .cart-grand {
+    font-size:1.1rem; font-weight:600; color:var(--white);
+    border-bottom:none; margin-top:0.5rem; padding-top:0.8rem;
+  }
+  .cart-grand span:last-child { color:var(--gold); font-family:'Cormorant Garamond',serif; font-size:1.4rem; }
+  .cart-pay-btn {
+    width:100%; background:var(--gold); color:var(--black); border:none;
+    padding:1.1rem; font-family:'Montserrat',sans-serif; font-size:0.7rem;
+    font-weight:600; letter-spacing:0.2em; text-transform:uppercase;
+    cursor:none; transition:background 0.3s; margin-bottom:0.8rem;
+  }
+  .cart-pay-btn:hover { background:var(--gold-light); }
+  .cart-clear-btn {
+    width:100%; background:none; border:1px solid rgba(255,80,80,0.3);
+    color:rgba(255,80,80,0.7); padding:0.8rem;
+    font-family:'Montserrat',sans-serif; font-size:0.6rem;
+    letter-spacing:0.2em; text-transform:uppercase; cursor:none; transition:all 0.3s;
+  }
+  .cart-clear-btn:hover { border-color:#ff5050; color:#ff5050; }
+  .saved-badge {
+    display:inline-block; background:rgba(201,168,76,0.1);
+    border:1px solid var(--border); color:var(--gray);
+    font-size:0.55rem; letter-spacing:0.15em; text-transform:uppercase;
+    padding:0.2rem 0.6rem; margin-top:0.8rem;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="toast" id="toast"><b id="toastMsg"></b></div>
+
+<!-- CART FLOAT -->
+<div class="cart-float" id="cartFloat">
+  <button class="cart-btn" onclick="openCart()">
+    🛒 My Order <span class="cart-count" id="cartCount">0</span>
+  </button>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <div>
+      <div class="cart-title">Your Order</div>
+      <div class="cart-subtitle" id="cartSubtitle">0 items</div>
+    </div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <div style="font-size:3rem;margin-bottom:1rem">🍽️</div>
+      <p>Your order is empty.</p>
+      <p style="font-size:0.75rem;margin-top:0.5rem;opacity:0.5">Add items from the menu to get started.</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-totals">
+      <div class="cart-total-row"><span>Subtotal</span><span id="cartSubtotal">₦0</span></div>
+      <div class="cart-total-row"><span>Service Charge (10%)</span><span id="cartService">₦0</span></div>
+      <div class="cart-grand cart-total-row"><span>Total</span><span id="cartGrand">₦0</span></div>
+    </div>
+    <button class="cart-pay-btn" onclick="closeCart();openPayment()">Proceed to Payment →</button>
+    <button class="cart-clear-btn" onclick="clearCart()">🗑 Clear Entire Order</button>
+    <div class="saved-badge">💾 Order auto-saved to your browser</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">NOIR</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reservation">Reserve</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-reserve" onclick="document.querySelector('#reservation').scrollIntoView({behavior:'smooth'})">Book a Table</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <p class="hero-sub">Est. 2019 — Victoria Island, Lagos</p>
+    <h1 class="hero-title">N<em>oi</em>r</h1>
+    <p class="hero-tagline">Where Every Dish Tells a Story</p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-gold">Explore Menu</a>
+      <a href="#reservation" class="btn-ghost">Reserve a Table</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="plate-icon">🍽️</div>
+      <span>Fine Dining</span>
+      <div class="about-accent"></div>
+    </div>
+    <div class="about-text reveal">
+      <p class="section-label">Our Story</p>
+      <h2 class="section-title">Crafted with<br/><em>Passion & Precision</em></h2>
+      <div class="divider"></div>
+      <p>NOIR was born from a singular obsession — to elevate African cuisine to its rightful place among the world's finest dining experiences. Every dish is a love letter to our rich culinary heritage, reimagined with modern technique and presented with the drama it deserves.</p>
+      <p>Our head chef brings 15 years of international experience to your table, sourcing only the finest local ingredients from trusted Nigerian farms and markets. We believe great food is a conversation between the land, the chef, and the guest.</p>
+      <div class="about-stats">
+        <div><span class="stat-num">15+</span><span class="stat-label">Years Experience</span></div>
+        <div><span class="stat-num">48</span><span class="stat-label">Signature Dishes</span></div>
+        <div><span class="stat-num">4.9★</span><span class="stat-label">Guest Rating</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <p class="section-label">Curated Selection</p>
+    <h2 class="section-title">Our <em>Menu</em></h2>
+    <div class="divider" style="margin:1.5rem auto;"></div>
+  </div>
+  <div class="menu-tabs reveal">
+    <button class="tab-btn active" onclick="showTab(event,'starters')">Starters</button>
+    <button class="tab-btn" onclick="showTab(event,'mains')">Main Course</button>
+    <button class="tab-btn" onclick="showTab(event,'desserts')">Desserts</button>
+    <button class="tab-btn" onclick="showTab(event,'drinks')">Drinks</button>
+  </div>
+
+  <div class="menu-grid active" id="starters">
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Suya Tartare</span><span class="item-price">₦8,500</span></div>
+      <p class="item-desc">Premium beef seasoned with our signature suya spice blend, served with quail egg and grilled plantain crisps.</p>
+      <div class="item-tags"><span class="tag">Signature</span><span class="tag">Spiced</span></div>
+      <button class="add-btn" onclick="addToOrder('Suya Tartare',8500)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Pepper Soup Veloute</span><span class="item-price">₦6,200</span></div>
+      <p class="item-desc">A silky, aromatic broth infused with uziza and scent leaf, finished with crème fraîche and crispy catfish.</p>
+      <div class="item-tags"><span class="tag">Chef's Pick</span><span class="tag">Warm</span></div>
+      <button class="add-btn" onclick="addToOrder('Pepper Soup Veloute',6200)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Efo Riro Crostini</span><span class="item-price">₦5,800</span></div>
+      <p class="item-desc">Slow-cooked spinach with smoked goat meat on charcoal crostini, drizzled with egusi oil.</p>
+      <div class="item-tags"><span class="tag">Vegetarian Option</span></div>
+      <button class="add-btn" onclick="addToOrder('Efo Riro Crostini',5800)">+ Add to Order</button>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="mains">
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Aged Beef Short Rib</span><span class="item-price">₦28,000</span></div>
+      <p class="item-desc">72-hour braised Wagyu short rib, served with jollof risotto and charred broccolini in red wine reduction.</p>
+      <div class="item-tags"><span class="tag">Signature</span><span class="tag">Premium</span></div>
+      <button class="add-btn" onclick="addToOrder('Aged Beef Short Rib',28000)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Lagos Bouillabaisse</span><span class="item-price">₦22,500</span></div>
+      <p class="item-desc">Atlantic lobster, tiger prawns, and red snapper in a rich tomato-palm oil bisque with sourdough soldiers.</p>
+      <div class="item-tags"><span class="tag">Seafood</span><span class="tag">Chef's Pick</span></div>
+      <button class="add-btn" onclick="addToOrder('Lagos Bouillabaisse',22500)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Lamb Asun Wellington</span><span class="item-price">₦32,000</span></div>
+      <p class="item-desc">Herb-crusted rack of lamb wrapped in suya-spiced pastry with truffle mashed yam and red wine jus.</p>
+      <div class="item-tags"><span class="tag">Premium</span><span class="tag">Signature</span></div>
+      <button class="add-btn" onclick="addToOrder('Lamb Asun Wellington',32000)">+ Add to Order</button>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="desserts">
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Zobo Panna Cotta</span><span class="item-price">₦5,500</span></div>
+      <p class="item-desc">Hibiscus flower panna cotta with ginger caramel and candied orange peel. A perfect tart-sweet balance.</p>
+      <div class="item-tags"><span class="tag">Light</span><span class="tag">Floral</span></div>
+      <button class="add-btn" onclick="addToOrder('Zobo Panna Cotta',5500)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Chocolate Bitterleaf Tart</span><span class="item-price">₦6,800</span></div>
+      <p class="item-desc">70% dark chocolate ganache with bitterleaf essence, smoked salt, and gold-dusted cocoa nibs.</p>
+      <div class="item-tags"><span class="tag">Dark</span><span class="tag">Signature</span></div>
+      <button class="add-btn" onclick="addToOrder('Chocolate Bitterleaf Tart',6800)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Chin-Chin Ice Cream</span><span class="item-price">₦4,200</span></div>
+      <p class="item-desc">House-made vanilla bean ice cream with crumbled chin-chin, tiger nut praline and coconut caramel.</p>
+      <div class="item-tags"><span class="tag">Sweet</span><span class="tag">Nostalgic</span></div>
+      <button class="add-btn" onclick="addToOrder('Chin-Chin Ice Cream',4200)">+ Add to Order</button>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="drinks">
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Lagos Negroni</span><span class="item-price">₦9,500</span></div>
+      <p class="item-desc">Gin infused with uziza leaf, bitter Campari and sweet vermouth, over a single large ice sphere.</p>
+      <div class="item-tags"><span class="tag">Cocktail</span><span class="tag">Signature</span></div>
+      <button class="add-btn" onclick="addToOrder('Lagos Negroni',9500)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Zobo Royal</span><span class="item-price">₦5,800</span></div>
+      <p class="item-desc">Hibiscus and ginger punch with prosecco, fresh mint, and a hint of clove. Non-alcoholic option available.</p>
+      <div class="item-tags"><span class="tag">Mocktail Option</span></div>
+      <button class="add-btn" onclick="addToOrder('Zobo Royal',5800)">+ Add to Order</button>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header"><span class="item-name">Palm Wine Spritz</span><span class="item-price">₦7,200</span></div>
+      <p class="item-desc">Traditional palm wine elevated with elderflower liqueur, cucumber ribbons and sparkling water.</p>
+      <div class="item-tags"><span class="tag">Local</span><span class="tag">Refreshing</span></div>
+      <button class="add-btn" onclick="addToOrder('Palm Wine Spritz',7200)">+ Add to Order</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="reservation-grid">
+    <div class="reveal">
+      <p class="section-label">Dining Experience</p>
+      <h2 class="section-title">Reserve Your <em>Table</em></h2>
+      <div class="divider"></div>
+      <form id="resForm" onsubmit="submitRes(event)">
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" placeholder="Godfrey" required/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" placeholder="Ajeyemi" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone</label><input type="tel" placeholder="+234 812 345 6789" required/></div>
+          <div class="form-group"><label>Email</label><input type="email" placeholder="you@email.com" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Date</label><input type="date" required/></div>
+          <div class="form-group">
+            <label>Time</label>
+            <select required>
+              <option value="">Select Time</option>
+              <option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option>
+              <option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>9:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Number of Guests</label>
+          <select required>
+            <option value="">Select Guests</option>
+            <option>1 Guest</option><option>2 Guests</option><option>3 Guests</option>
+            <option>4 Guests</option><option>5–8 Guests</option><option>Private Event (9+)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Special Requests</label><textarea placeholder="Dietary needs, celebrations, seating preferences..."></textarea></div>
+        <button type="submit" class="btn-gold" style="width:100%;text-align:center;">Confirm Reservation</button>
+      </form>
+      <div class="success-msg" id="resSuccess">
+        <div class="success-icon">✨</div>
+        <h3>Reservation Confirmed!</h3>
+        <p>We look forward to welcoming you to NOIR. A confirmation has been sent to your email.</p>
+      </div>
+    </div>
+    <div class="reveal" style="padding-top:6rem;">
+      <div class="info-item">
+        <div class="info-icon">🕐</div>
+        <div>
+          <p class="info-title">Opening Hours</p>
+          <p class="info-text">Mon – Fri: 12:00 PM – 10:00 PM<br/>Saturday: 11:00 AM – 11:00 PM<br/>Sunday: 12:00 PM – 9:00 PM</p>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div>
+          <p class="info-title">Location</p>
+          <p class="info-text">14 Adeola Odeku Street<br/>Victoria Island, Lagos, Nigeria</p>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div>
+          <p class="info-title">Reservations</p>
+          <p class="info-text">+234 901 234 5678<br/>reservations@noirlago.com</p>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">🎉</div>
+        <div>
+          <p class="info-title">Private Events</p>
+          <p class="info-text">Corporate dinners, celebrations & bespoke private dining packages from ₦500,000.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal">
+      <p class="section-label">Find Us</p>
+      <h2 class="section-title">Visit <em>NOIR</em></h2>
+      <div class="divider"></div>
+      <div class="contact-map">
+        <div class="map-icon">📍</div>
+        <span>Victoria Island, Lagos</span>
+        <span style="font-size:0.6rem;opacity:0.4;">14 Adeola Odeku Street</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="section-label">Send a Message</p>
+      <h2 class="section-title">Get in <em>Touch</em></h2>
+      <div class="divider"></div>
+      <form onsubmit="submitContact(event)">
+        <div class="form-group"><label>Your Name</label><input type="text" placeholder="Full name" required/></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com" required/></div>
+        <div class="form-group"><label>Subject</label><input type="text" placeholder="How can we help?" required/></div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Your message..." required></textarea></div>
+        <button type="submit" class="btn-gold" style="width:100%;text-align:center;">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#hero" class="nav-logo">NOIR</a>
+    <p>A fine dining experience celebrating African cuisine, reimagined for the modern table.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Quick Links</h4>
+    <ul>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#reservation">Reservations</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Follow Us</h4>
+    <div class="social-links">
+      <a href="#" class="social-link">Instagram</a>
+      <a href="#" class="social-link">Facebook</a>
+      <a href="#" class="social-link">Twitter</a>
+    </div>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2026 NOIR Fine Dining. All Rights Reserved.</span>
+  <span>Built by Godfrey Ajeyemi</span>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closePayment()">✕</button>
+    <div id="payContent">
+      <h2 class="modal-title">Your Order</h2>
+      <p class="modal-sub">Review and complete your payment</p>
+      <div class="order-summary" id="orderSummary"></div>
+      <div class="pay-methods">
+        <button class="pay-method active" onclick="switchMethod(this,'card')">💳 Card</button>
+        <button class="pay-method" onclick="switchMethod(this,'transfer')">🏦 Transfer</button>
+        <button class="pay-method" onclick="switchMethod(this,'ussd')">📱 USSD</button>
+      </div>
+      <div id="payFields">
+        <input class="modal-input" type="text" placeholder="Card Number (1234 5678 9012 3456)" maxlength="19" oninput="fmtCard(this)"/>
+        <div class="card-row">
+          <input class="modal-input" type="text" placeholder="MM / YY" maxlength="7"/>
+          <input class="modal-input" type="text" placeholder="CVV" maxlength="3"/>
+        </div>
+        <input class="modal-input" type="text" placeholder="Cardholder Name"/>
+      </div>
+      <button class="pay-btn" onclick="processPayment()">Complete Payment</button>
+      <p class="secure">🔒 Secured by 256-bit SSL Encryption</p>
+    </div>
+    <div class="success-msg" id="paySuccess">
+      <div class="success-icon">✅</div>
+      <h3>Payment Successful!</h3>
+      <p>Your order is confirmed. We'll prepare everything for your arrival.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+
+  // CURSOR - desktop only
+  try {
+    var cur = document.getElementById('cursor');
+    var ring = document.getElementById('cursorRing');
+    var mx = 0, my = 0, rx = 0, ry = 0;
+    if (cur && ring) {
+      document.addEventListener('mousemove', function(e) {
+        mx = e.clientX; my = e.clientY;
+        cur.style.transform = 'translate(' + (mx - 4) + 'px,' + (my - 4) + 'px)';
+      });
+      function animRing() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.transform = 'translate(' + (rx - 16) + 'px,' + (ry - 16) + 'px)';
+        requestAnimationFrame(animRing);
+      }
+      animRing();
+    }
+  } catch (err) {}
+
+  // NAVBAR
+  window.addEventListener('scroll', function() {
+    var nav = document.getElementById('navbar');
+    if (!nav) return;
+    if (window.scrollY > 60) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  });
+
+  // TABS
+  window.showTab = function(e, tab) {
+    var grids = document.querySelectorAll('.menu-grid');
+    for (var i = 0; i < grids.length; i++) grids[i].classList.remove('active');
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    document.getElementById(tab).classList.add('active');
+    e.target.classList.add('active');
+  };
+
+  // CART
+  var cart = [];
+  try {
+    var saved = localStorage.getItem('noir_cart');
+    if (saved) cart = JSON.parse(saved);
+  } catch (err) { cart = []; }
+
+  function saveCart() {
+    try { localStorage.setItem('noir_cart', JSON.stringify(cart)); } catch (err) {}
+  }
+
+  function showToast(msg) {
+    try {
+      var t = document.getElementById('toast');
+      var m = document.getElementById('toastMsg');
+      if (t && m) {
+        m.textContent = msg;
+        t.classList.add('show');
+        setTimeout(function() { t.classList.remove('show'); }, 2500);
+      }
+    } catch (err) {}
+  }
+
+  window.addToOrder = function(name, price) {
+    var found = false;
+    for (var i = 0; i < cart.length; i++) {
+      if (cart[i].name === name) {
+        cart[i].qty += 1;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      cart.push({ name: name, price: price, qty: 1 });
+    }
+    saveCart();
+    renderCart();
+    var btn = document.getElementById('cartFloat');
+    if (btn) btn.classList.add('visible');
+    showToast(name + ' added!');
+  };
+
+  window.changeQtyByIdx = function(idx, delta) {
+    if (idx < 0 || idx >= cart.length) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) {
+      cart.splice(idx, 1);
+    }
+    saveCart();
+    renderCart();
+    if (cart.length === 0) {
+      var btn = document.getElementById('cartFloat');
+      if (btn) btn.classList.remove('visible');
+    }
+  };
+
+  window.removeByIdx = function(idx) {
+    if (idx < 0 || idx >= cart.length) return;
+    var name = cart[idx].name;
+    cart.splice(idx, 1);
+    saveCart();
+    renderCart();
+    if (cart.length === 0) {
+      var btn = document.getElementById('cartFloat');
+      if (btn) btn.classList.remove('visible');
+    }
+    showToast(name + ' removed.');
+  };
+
+  window.clearCart = function() {
+    cart = [];
+    saveCart();
+    renderCart();
+    var btn = document.getElementById('cartFloat');
+    if (btn) btn.classList.remove('visible');
+    closeCart();
+    showToast('Order cleared.');
+  };
+
+  function renderCart() {
+    var container = document.getElementById('cartItems');
+    var footer = document.getElementById('cartFooter');
+    var subtitle = document.getElementById('cartSubtitle');
+    var countEl = document.getElementById('cartCount');
+    if (!container) return;
+
+    var totalQty = 0;
+    for (var i = 0; i < cart.length; i++) totalQty += cart[i].qty;
+    if (countEl) countEl.textContent = totalQty;
+    if (subtitle) subtitle.textContent = totalQty + (totalQty === 1 ? ' item' : ' items');
+
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="cart-empty"><div style="font-size:2.5rem;margin-bottom:1rem">&#127869;</div><p>Your order is empty.</p><p style="font-size:0.75rem;margin-top:0.5rem;opacity:0.5">Browse the menu to add items.</p></div>';
+      if (footer) footer.style.display = 'none';
+      return;
+    }
+
+    var sub = 0;
+    for (var i = 0; i < cart.length; i++) sub += cart[i].price * cart[i].qty;
+    var svc = Math.round(sub * 0.1);
+    var tot = sub + svc;
+
+    var subEl = document.getElementById('cartSubtotal');
+    var svcEl = document.getElementById('cartService');
+    var totEl = document.getElementById('cartGrand');
+    if (subEl) subEl.textContent = 'N' + sub.toLocaleString();
+    if (svcEl) svcEl.textContent = 'N' + svc.toLocaleString();
+    if (totEl) totEl.textContent = 'N' + tot.toLocaleString();
+    if (footer) footer.style.display = 'block';
+
+    var html = '';
+    for (var i = 0; i < cart.length; i++) {
+      var item = cart[i];
+      var lineTotal = 'N' + (item.price * item.qty).toLocaleString();
+      var perItem = item.qty > 1 ? ' (N' + item.price.toLocaleString() + ' ea)' : '';
+      html += '<div class="cart-item">';
+      html += '<div class="cart-item-info">';
+      html += '<div class="cart-item-name">' + item.name + '</div>';
+      html += '<div class="cart-item-price">' + lineTotal + perItem + '</div>';
+      html += '</div>';
+      html += '<div class="cart-item-controls">';
+      html += '<button class="qty-btn" onclick="changeQtyByIdx(' + i + ',-1)">-</button>';
+      html += '<span class="qty-num">' + item.qty + '</span>';
+      html += '<button class="qty-btn" onclick="changeQtyByIdx(' + i + ',1)">+</button>';
+      html += '<button class="remove-btn" onclick="removeByIdx(' + i + ')">X</button>';
+      html += '</div>';
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  window.openCart = function() {
+    var sidebar = document.getElementById('cartSidebar');
+    var overlay = document.getElementById('cartOverlay');
+    if (sidebar) sidebar.classList.add('open');
+    if (overlay) overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeCart = function() {
+    var sidebar = document.getElementById('cartSidebar');
+    var overlay = document.getElementById('cartOverlay');
+    if (sidebar) sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  // Restore cart on page load
+  if (cart.length > 0) {
+    renderCart();
+    var btn = document.getElementById('cartFloat');
+    if (btn) btn.classList.add('visible');
+  }
+
+  // PAYMENT
+  window.openPayment = function() {
+    var sub = 0;
+    for (var i = 0; i < cart.length; i++) sub += cart[i].price * cart[i].qty;
+    var svc = Math.round(sub * 0.1);
+    var tot = sub + svc;
+    var rows = '';
+    for (var i = 0; i < cart.length; i++) {
+      rows += '<div class="order-line"><span>' + cart[i].name + ' x' + cart[i].qty + '</span>';
+      rows += '<span>N' + (cart[i].price * cart[i].qty).toLocaleString() + '</span></div>';
+    }
+    var summary = document.getElementById('orderSummary');
+    if (summary) {
+      summary.innerHTML = '<p class="order-summary-title">Order Summary</p>' + rows +
+        '<div class="order-line"><span>Service (10%)</span><span>N' + svc.toLocaleString() + '</span></div>' +
+        '<div class="order-line total"><span>Total</span><span>N' + tot.toLocaleString() + '</span></div>';
+    }
+    var payContent = document.getElementById('payContent');
+    var paySuccess = document.getElementById('paySuccess');
+    var payModal = document.getElementById('payModal');
+    if (payContent) payContent.style.display = 'block';
+    if (paySuccess) paySuccess.classList.remove('show');
+    if (payModal) payModal.classList.add('active');
+  };
+
+  window.closePayment = function() {
+    var payModal = document.getElementById('payModal');
+    if (payModal) payModal.classList.remove('active');
+  };
+
+  window.switchMethod = function(btn, method) {
+    var btns = document.querySelectorAll('.pay-method');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    btn.classList.add('active');
+    var pf = document.getElementById('payFields');
+    if (!pf) return;
+    if (method === 'card') {
+      pf.innerHTML =
+        '<input class="modal-input" type="tel" placeholder="Card Number" maxlength="19" oninput="fmtCard(this)"/>' +
+        '<div class="card-row">' +
+        '<input class="modal-input" type="text" placeholder="MM / YY" maxlength="7"/>' +
+        '<input class="modal-input" type="tel" placeholder="CVV" maxlength="3"/>' +
+        '</div>' +
+        '<input class="modal-input" type="text" placeholder="Cardholder Name"/>';
+    } else if (method === 'transfer') {
+      pf.innerHTML =
+        '<div style="background:#161616;border:1px solid #2a2a2a;padding:1.5rem;color:#888;line-height:2.2;font-size:0.8rem">' +
+        '<p style="color:#c9a84c;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:1rem">Bank Transfer</p>' +
+        '<p>Bank: First Bank Nigeria</p>' +
+        '<p>Account: NOIR Fine Dining Ltd</p>' +
+        '<p>Number: <strong style="color:#f5f0e8">0123456789</strong></p>' +
+        '<p style="margin-top:0.5rem;font-size:0.75rem;color:#f5f0e8">Use your name as reference.</p>' +
+        '</div>';
+    } else {
+      pf.innerHTML =
+        '<div style="background:#161616;border:1px solid #2a2a2a;padding:2rem;text-align:center">' +
+        '<p style="color:#c9a84c;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:1rem">USSD</p>' +
+        '<p style="font-size:2.5rem;color:#f5f0e8">*919#</p>' +
+        '<p style="font-size:0.75rem;color:#888;margin-top:0.8rem">Dial and follow the prompts.</p>' +
+        '</div>';
+    }
+  };
+
+  window.processPayment = function() {
+    var payContent = document.getElementById('payContent');
+    var paySuccess = document.getElementById('paySuccess');
+    if (payContent) payContent.style.display = 'none';
+    if (paySuccess) paySuccess.classList.add('show');
+    cart = [];
+    saveCart();
+    renderCart();
+    var btn = document.getElementById('cartFloat');
+    if (btn) btn.classList.remove('visible');
+    setTimeout(function() { closePayment(); }, 4000);
+  };
+
+  window.fmtCard = function(el) {
+    var raw = el.value.replace(/[^0-9]/g, '').substring(0, 16);
+    var out = '';
+    for (var i = 0; i < raw.length; i++) {
+      if (i > 0 && i % 4 === 0) out += ' ';
+      out += raw[i];
+    }
+    el.value = out;
+  };
+
+  // FORMS
+  window.submitRes = function(e) {
+    e.preventDefault();
+    var form = document.getElementById('resForm');
+    var success = document.getElementById('resSuccess');
+    if (form) form.style.display = 'none';
+    if (success) success.classList.add('show');
+  };
+
+  window.submitContact = function(e) {
+    e.preventDefault();
+    showToast('Message sent! We will get back to you shortly.');
+    e.target.reset();
+  };
+
+})();
+</script>
+</body>
+</html>

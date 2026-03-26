@@ -2,7 +2,7 @@
 
 A dark luxury restaurant portfolio website built with pure HTML, CSS, and JavaScript.
 
-🔗 **Live Demo:** https://69ad602b177d675c8c0acd93--thunderous-sherbet-51b60c.netlify.app/
+🔗 **Live Demo:** https://noir-lagos.netlify.app/
 
 ---
 
